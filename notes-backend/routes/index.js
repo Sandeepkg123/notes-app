@@ -21,7 +21,8 @@ router.post('/notes', auth, noteController.createNote);
 
 // PUT /api/notes/:id - Update existing note (requires auth + ownership)
 // Body: { title, content }
-// Response: { success, message, id }
+// Response: { success, message, note }
+// Status Codes: 200 OK, 400 Bad Request, 403 Forbidden, 404 Not Found
 router.put('/notes/:id', auth, noteController.updateNote);
 
 // DELETE /api/notes/:id - Delete note (requires auth + ownership)
