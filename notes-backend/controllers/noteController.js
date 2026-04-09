@@ -16,13 +16,65 @@ const getAllNotes = async (req, res) => {
 // Create a note and associate it with the logged-in user
 const createNote = async (req, res) => {
   try {
+    console.log('Creating note for user:', req.user.userId);
+    
     const { title, content } = req.body;
     const userId = req.user.userId; // From auth middleware
-    const note = new Note({ title, content, userId });
-    await note.save();
-    res.json({ message: 'Note created', data: note });
+    
+    // Input validation
+    if (!title || !title.trim()) {
+      return res.status(400).json({ 
+        error: 'Note title is required',
+        success: false 
+      });
+    }
+
+    if (!content || !content.trim()) {
+      return res.status(400).json({ 
+        error: 'Note content is required',
+        success: false 
+      });
+    }
+
+    if (title.length > 100) {
+      return res.status(400).json({ 
+        error: 'Title must be less than 100 characters',
+        success: false 
+      });
+    }
+
+    // Create note object
+    const newNote = new Note({
+      title: title.trim(),
+      content: content.trim(),
+      userId: userId,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+
+    // Save to database
+    await newNote.save();
+    
+    console.log('Note created successfully:', newNote._id);
+
+    res.status(201).json({ 
+      success: true,
+      message: 'Note created successfully',
+      note: {
+        _id: newNote._id,
+        title: newNote.title,
+        content: newNote.content,
+        createdAt: newNote.createdAt
+      }
+    });
+
   } catch (error) {
-    res.status(500).json({ message: 'Error creating note', error: error.message });
+    console.error('Error creating note:', error);
+    res.status(500).json({ 
+      error: 'Failed to create note',
+      details: error.message,
+      success: false
+    });
   }
 };
 
