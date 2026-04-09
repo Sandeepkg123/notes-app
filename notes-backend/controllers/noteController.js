@@ -81,27 +81,77 @@ const createNote = async (req, res) => {
 // Update a note (only if it belongs to the logged-in user)
 const updateNote = async (req, res) => {
   try {
+    console.log('Updating note for user:', req.user.userId);
+    
     const { id } = req.params;
     const { title, content } = req.body;
     const userId = req.user.userId;
     
+    // Input validation
+    if (!title || !title.trim()) {
+      return res.status(400).json({ 
+        error: 'Note title is required',
+        success: false 
+      });
+    }
+
+    if (!content || !content.trim()) {
+      return res.status(400).json({ 
+        error: 'Note content is required',
+        success: false 
+      });
+    }
+
+    if (title.length > 100) {
+      return res.status(400).json({ 
+        error: 'Title must be less than 100 characters',
+        success: false 
+      });
+    }
+    
+    // Find note by ID
     const note = await Note.findById(id);
     if (!note) {
-      return res.status(404).json({ message: 'Note not found' });
+      return res.status(404).json({ 
+        error: 'Note not found',
+        success: false 
+      });
     }
 
-    // Check if note belongs to the user
+    // Verify ownership (authorization check)
     if (note.userId.toString() !== userId) {
-      return res.status(403).json({ message: 'Not authorized to update this note' });
+      return res.status(403).json({ 
+        error: 'Not authorized to update this note',
+        success: false 
+      });
     }
 
-    note.title = title;
-    note.content = content;
-    note.updatedAt = Date.now();
+    // Update note
+    note.title = title.trim();
+    note.content = content.trim();
+    note.updatedAt = new Date();
+    
     await note.save();
-    res.json({ message: 'Note updated', id });
+    
+    console.log('Note updated successfully:', note._id);
+
+    res.json({ 
+      success: true,
+      message: 'Note updated successfully',
+      note: {
+        _id: note._id,
+        title: note.title,
+        content: note.content,
+        updatedAt: note.updatedAt
+      }
+    });
   } catch (error) {
-    res.status(500).json({ message: 'Error updating note', error: error.message });
+    console.error('Error updating note:', error);
+    res.status(500).json({ 
+      error: 'Failed to update note',
+      details: error.message,
+      success: false
+    });
   }
 };
 
