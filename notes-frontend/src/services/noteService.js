@@ -72,11 +72,20 @@ const noteService = {
       console.log('Updating note:', id);
       
       const response = await api.put(`/notes/${id}`, { title, content });
+      
+      console.log('Note updated successfully:', response.data);
       return response.data;
       
     } catch (error) {
       console.error('Failed to update note:', error);
-      throw new Error('Failed to update note. Please try again.');
+      
+      const errorMessage = 
+        error.response?.data?.error || 
+        error.response?.data?.message ||
+        error.message ||
+        'Failed to update note. Please try again.';
+      
+      throw new Error(errorMessage);
     }
   },
 
