@@ -1,0 +1,20 @@
+{
+  "name": "notes-app",
+  "version": "1.0.0",
+  "description": "Notes application - monorepo with backend and frontend",
+  "private": true,
+  "workspaces": [
+    "notes-backend",
+    "notes-frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "backend": "npm run dev -w notes-backend",
+    "frontend": "npm run dev -w notes-frontend",
+    "clean": "rimraf notes-backend/node_modules notes-frontend/node_modules node_modules"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.0"
+  }
+}
