@@ -1,29 +1,67 @@
-import React, { useState, useContext } from 'react';
-import { NotesContext } from '../../context/NotesContext';
+import React, { useState, useEffect } from 'react';
+import noteService from '../../services/noteService';
 
-const EditNote = ({ note, onNoteUpdated, onCancel }) => {
-  const [title, setTitle] = useState(note.title);
-  const [content, setContent] = useState(note.content);
+const EditNote = ({ noteId, initialNote, onNoteUpdated, onCancel }) => {
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const { updateNote } = useContext(NotesContext);
+  const [success, setSuccess] = useState('');
+
+  // Load initial note data when component mounts
+  useEffect(() => {
+    if (initialNote) {
+      console.log('Loading note data:', initialNote);
+      setTitle(initialNote.title || '');
+      setContent(initialNote.content || '');
+    }
+  }, [initialNote]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccess('');
 
-    if (!title.trim() || !content.trim()) {
-      setError('Title and content are required');
+    // Validation
+    if (!title.trim()) {
+      setError('Please enter a note title');
+      return;
+    }
+
+    if (!content.trim()) {
+      setError('Please enter note content');
+      return;
+    }
+
+    if (title.length > 100) {
+      setError('Title must be less than 100 characters');
       return;
     }
 
     setIsLoading(true);
 
     try {
-      await updateNote(note._id, title, content);
-      onNoteUpdated();
+      console.log('Updating note:', noteId);
+      
+      await noteService.updateNote(noteId, title.trim(), content.trim());
+      
+      setSuccess('Note updated successfully!');
+      
+      // Notify parent component
+      if (onNoteUpdated) {
+        onNoteUpdated({
+          _id: noteId,
+          title: title.trim(),
+          content: content.trim()
+        });
+      }
+      
+      // Close after 2 seconds
+      setTimeout(() => onCancel?.(), 2000);
+      
     } catch (err) {
-      setError(err.message || 'Failed to update note');
+      console.error('Error updating note:', err);
+      setError(err.message || 'Failed to update note. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -35,51 +73,63 @@ const EditNote = ({ note, onNoteUpdated, onCancel }) => {
 
       {error && (
         <div className="mb-4 rounded-md bg-red-50 p-4">
-          <p className="text-sm text-red-700">{error}</p>
+          <p className="text-sm font-medium text-red-700">⚠️ {error}</p>
+        </div>
+      )}
+
+      {success && (
+        <div className="mb-4 rounded-md bg-green-50 p-4">
+          <p className="text-sm font-medium text-green-700">✅ {success}</p>
         </div>
       )}
 
       <form onSubmit={handleSubmit}>
         <div className="mb-4">
-          <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
-            Title
+          <label htmlFor="edit-title" className="block text-sm font-medium text-gray-700 mb-2">
+            Title <span className="text-xs text-gray-500">({title.length}/100)</span>
           </label>
           <input
-            id="title"
+            id="edit-title"
             type="text"
+            placeholder="Edit note title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Note title"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            maxLength="100"
+            required
+            disabled={isLoading}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
 
-        <div className="mb-6">
-          <label htmlFor="content" className="block text-sm font-medium text-gray-700 mb-2">
+        <div className="mb-4">
+          <label htmlFor="edit-content" className="block text-sm font-medium text-gray-700 mb-2">
             Content
           </label>
           <textarea
-            id="content"
+            id="edit-content"
+            placeholder="Edit note content"
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Note content"
+            required
             rows="6"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          ></textarea>
+            disabled={isLoading}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50"
+          />
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           <button
             type="submit"
             disabled={isLoading}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded font-medium disabled:opacity-50"
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? 'Updating...' : 'Update Note'}
+            {isLoading ? 'Saving Changes...' : 'Save Changes'}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 rounded font-medium"
+            disabled={isLoading}
+            className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-medium py-2 px-4 rounded-md disabled:opacity-50"
           >
             Cancel
           </button>
