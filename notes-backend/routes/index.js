@@ -4,13 +4,28 @@ const noteController = require('../controllers/noteController');
 const authRouter = require('./auth');
 const auth = require('../middleware/auth');
 
-// Auth routes (no middleware needed for signup/login)
+// ===== AUTH ROUTES =====
+// No authentication middleware needed for login/signup
 router.use('/auth', authRouter);
 
-// Note routes (all require authentication)
+// ===== NOTES ROUTES =====
+// All note routes require JWT authentication
+
+// GET /api/notes - Get all notes for authenticated user
 router.get('/notes', auth, noteController.getAllNotes);
+
+// POST /api/notes - Create new note (requires auth)
+// Body: { title, content }
+// Response: { success, message, note }
 router.post('/notes', auth, noteController.createNote);
+
+// PUT /api/notes/:id - Update existing note (requires auth + ownership)
+// Body: { title, content }
+// Response: { success, message, id }
 router.put('/notes/:id', auth, noteController.updateNote);
+
+// DELETE /api/notes/:id - Delete note (requires auth + ownership)
+// Response: { success, message }
 router.delete('/notes/:id', auth, noteController.deleteNote);
 
 module.exports = router;
