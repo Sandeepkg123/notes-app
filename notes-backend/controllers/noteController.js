@@ -211,4 +211,50 @@ const deleteNote = async (req, res) => {
   }
 };
 
-module.exports = { getAllNotes, createNote, updateNote, deleteNote };
+// Search notes by title or content
+const searchNotes = async (req, res) => {
+  try {
+    const { query } = req.query;
+    const userId = req.user.userId;
+
+    // Validate query parameter
+    if (!query || query.trim().length === 0) {
+      return res.status(400).json({ 
+        success: false, 
+        message: "Search query is required" 
+      });
+    }
+
+    // Create regex pattern for case-insensitive search
+    const searchPattern = new RegExp(query.trim(), 'i');
+
+    // Find notes matching query in title or content
+    const notes = await Note.find({
+      userId,
+      $or: [
+        { title: searchPattern },
+        { content: searchPattern }
+      ]
+    }).sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      count: notes.length,
+      notes
+    });
+  } catch (error) {
+    console.error('Search error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: "Failed to search notes" 
+    });
+  }
+};
+
+module.exports = {
+  createNote,
+  getAllNotes,
+  updateNote,
+  deleteNote,
+  searchNotes
+};
