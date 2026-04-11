@@ -26,7 +26,10 @@ router.post('/notes', auth, noteController.createNote);
 router.put('/notes/:id', auth, noteController.updateNote);
 
 // DELETE /api/notes/:id - Delete note (requires auth + ownership)
-// Response: { success, message }
+// Params: id (MongoDB ObjectId)
+// Response: { success, message, note }
+// Status Codes: 200 OK, 400 Bad Request, 403 Forbidden, 404 Not Found
+// Note: Permanently removes note from database
 router.delete('/notes/:id', auth, noteController.deleteNote);
 
 module.exports = router;
