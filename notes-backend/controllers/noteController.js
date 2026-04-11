@@ -158,23 +158,56 @@ const updateNote = async (req, res) => {
 // Delete a note (only if it belongs to the logged-in user)
 const deleteNote = async (req, res) => {
   try {
+    console.log('Deleting note for user:', req.user.userId);
+    
     const { id } = req.params;
     const userId = req.user.userId;
     
+    // Validate note ID format
+    if (!id || id.length !== 24) {
+      return res.status(400).json({ 
+        error: 'Invalid note ID format',
+        success: false 
+      });
+    }
+    
+    // Find note by ID
     const note = await Note.findById(id);
     if (!note) {
-      return res.status(404).json({ message: 'Note not found' });
+      return res.status(404).json({ 
+        error: 'Note not found',
+        success: false 
+      });
     }
 
-    // Check if note belongs to the user
+    // Verify ownership (authorization check)
     if (note.userId.toString() !== userId) {
-      return res.status(403).json({ message: 'Not authorized to delete this note' });
+      return res.status(403).json({ 
+        error: 'Not authorized to delete this note',
+        success: false 
+      });
     }
 
-    await Note.findByIdAndDelete(id);
-    res.json({ message: 'Note deleted', id });
+    // Delete the note
+    const deletedNote = await Note.findByIdAndDelete(id);
+    
+    console.log('Note deleted successfully:', id);
+
+    res.json({ 
+      success: true,
+      message: 'Note deleted successfully',
+      note: {
+        _id: deletedNote._id,
+        title: deletedNote.title
+      }
+    });
   } catch (error) {
-    res.status(500).json({ message: 'Error deleting note', error: error.message });
+    console.error('Error deleting note:', error);
+    res.status(500).json({ 
+      error: 'Failed to delete note',
+      details: error.message,
+      success: false
+    });
   }
 };
 
