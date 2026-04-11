@@ -99,11 +99,20 @@ const noteService = {
       console.log('Deleting note:', id);
       
       const response = await api.delete(`/notes/${id}`);
+      
+      console.log('Note deleted successfully:', response.data);
       return response.data;
       
     } catch (error) {
       console.error('Failed to delete note:', error);
-      throw new Error('Failed to delete note. Please try again.');
+      
+      const errorMessage = 
+        error.response?.data?.error || 
+        error.response?.data?.message ||
+        error.message ||
+        'Failed to delete note. Please try again.';
+      
+      throw new Error(errorMessage);
     }
   },
 
