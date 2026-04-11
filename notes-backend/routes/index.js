@@ -32,4 +32,18 @@ router.put('/notes/:id', auth, noteController.updateNote);
 // Note: Permanently removes note from database
 router.delete('/notes/:id', auth, noteController.deleteNote);
 
+/**
+ * GET /notes/search?query=<searchQuery>
+ * Search notes by title or content
+ * Requires: JWT authentication
+ * Query Parameters:
+ *   - query (string, required): Search term
+ * Response:
+ *   - 200: { success: true, count: number, notes: [...] }
+ *   - 400: Invalid query parameter
+ *   - 401: Unauthorized (missing/invalid token)
+ *   - 500: Server error
+ */
+router.get('/search', auth, noteController.searchNotes);
+
 module.exports = router;
