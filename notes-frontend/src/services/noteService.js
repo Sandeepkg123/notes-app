@@ -138,10 +138,4 @@ const noteService = {
   }
 };
 
-export default {
-  createNote,
-  getAllNotes,
-  updateNote,
-  deleteNote,
-  searchNotes
-};
+export default noteService;

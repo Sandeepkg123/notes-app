@@ -40,8 +40,8 @@ export const NotesProvider = ({ children }) => {
     try {
       const response = await noteService.createNote(title, content);
       // Add new note to state
-      if (response.data) {
-        setNotes([...notes, response.data]);
+      if (response.note) {
+        setNotes([...notes, response.note]);
       }
       return response;
     } catch (err) {

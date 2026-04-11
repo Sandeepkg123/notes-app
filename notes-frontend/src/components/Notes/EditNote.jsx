@@ -1,21 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import noteService from '../../services/noteService';
+import React, { useState, useEffect, useContext } from 'react';
+import { NotesContext } from '../../context/NotesContext';
 
-const EditNote = ({ noteId, initialNote, onNoteUpdated, onCancel }) => {
+const EditNote = ({ note, onNoteUpdated, onCancel }) => {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const { updateNote } = useContext(NotesContext);
 
   // Load initial note data when component mounts
   useEffect(() => {
-    if (initialNote) {
-      console.log('Loading note data:', initialNote);
-      setTitle(initialNote.title || '');
-      setContent(initialNote.content || '');
+    if (note) {
+      console.log('Loading note data:', note);
+      setTitle(note.title || '');
+      setContent(note.content || '');
     }
-  }, [initialNote]);
+  }, [note]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -41,19 +42,15 @@ const EditNote = ({ noteId, initialNote, onNoteUpdated, onCancel }) => {
     setIsLoading(true);
 
     try {
-      console.log('Updating note:', noteId);
+      console.log('Updating note:', note._id);
       
-      await noteService.updateNote(noteId, title.trim(), content.trim());
+      await updateNote(note._id, title.trim(), content.trim());
       
       setSuccess('Note updated successfully!');
       
       // Notify parent component
       if (onNoteUpdated) {
-        onNoteUpdated({
-          _id: noteId,
-          title: title.trim(),
-          content: content.trim()
-        });
+        onNoteUpdated();
       }
       
       // Close after 2 seconds
