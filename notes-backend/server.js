@@ -10,14 +10,29 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Routes
+// Basic routes
+app.get('/', (req, res) => {
+  res.status(200).json({ message: 'Notes backend is running' });
+});
+
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ ok: true });
+});
+
+// API routes
 app.use('/api', require('./routes'));
 
-// Start server
+// DB connect
 mongoose.connect(process.env.MONGODB_URI)
-.then(() => console.log('MongoDB connected'))
-.catch(err => console.log('MongoDB error:', err));
+  .then(() => console.log('MongoDB connected'))
+  .catch(err => console.log('MongoDB error:', err));
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// Local only
+if (process.env.VERCEL !== '1') {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+// Vercel serverless export
+module.exports = app;
